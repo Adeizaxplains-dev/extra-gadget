@@ -32,13 +32,32 @@ export function createApp() {
   // Security headers
   app.use(helmet());
 
-  // CORS — only the configured frontend origin, not "*"
-  app.use(
-    cors({
-      origin: env.clientUrl,
-      credentials: true,
-    })
-  );
+ 
+// CORS — allow the original Netlify domain and custom domains
+const allowedOrigins = [
+  env.clientUrl,
+  'https://extragadgets.ng',
+  'https://www.extragadgets.ng',
+].map((url) => url.replace(/\/$/, ''));
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow requests without an Origin header (e.g. server-to-server)
+      if (!origin) {
+        return callback(null, true);
+      }
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(null, false);
+    },
+    credentials: true,
+  })
+);
+
 
   // Paystack webhook MUST be mounted with the raw body parser,
   // and BEFORE the global express.json() below.
