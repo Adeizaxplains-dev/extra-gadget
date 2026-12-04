@@ -250,7 +250,13 @@ function HeroShowcase({ products }) {
  * The administrator controls the message and image.
  * The existing product showcase remains alongside it.
  */
-function ConfiguredHero({ banner, fallback, whatsappHref, storeName }) {
+function ConfiguredHero({
+  banner,
+  fallback,
+  featuredProducts,
+  whatsappHref,
+  storeName,
+}) {
   const activeBanner = isValidBanner(banner) ? banner : null;
 
   const headline = activeBanner?.headline;
@@ -343,25 +349,33 @@ function ConfiguredHero({ banner, fallback, whatsappHref, storeName }) {
 
         <div className="hero-premium-visual">
           {imageUrl ? (
-            <Link
-              to={isInternalDestination(destination) ? destination : '/shop'}
-              className="block h-full overflow-hidden rounded-2xl"
-              aria-label={banner?.imageAlt || headline || 'Featured collection'}
-            >
-              <picture className="block h-full">
-                {mobileImageUrl && (
-                  <source
-                    media="(max-width: 639px)"
-                    srcSet={mobileImageUrl}
-                  />
-                )}
-                <img
-                  src={imageUrl}
-                  alt={banner?.imageAlt || headline || 'Featured collection'}
-                  className="h-full w-full rounded-2xl object-cover"
-                />
-              </picture>
-            </Link>
+            
+<div className="hero-premium-visual">
+  {featuredProducts?.length > 0 ? (
+    <HeroShowcase products={featuredProducts} />
+  ) : imageUrl ? (
+    <Link
+      to={isInternalDestination(destination) ? destination : '/shop'}
+      className="block h-full overflow-hidden rounded-2xl"
+      aria-label={banner?.imageAlt || headline || 'Featured collection'}
+    >
+      <picture className="block h-full">
+        {mobileImageUrl && (
+          <source
+            media="(max-width: 639px)"
+            srcSet={mobileImageUrl}
+          />
+        )}
+        <img
+          src={imageUrl}
+          alt={banner?.imageAlt || headline || 'Featured collection'}
+          className="h-full w-full rounded-2xl object-cover"
+        />
+      </picture>
+    </Link>
+  ) : fallback}
+</div>
+
           ) : fallback}
         </div>
       </div>
@@ -988,6 +1002,7 @@ export function Home() {
       <ConfiguredHero
         banner={activeHero}
         fallback={heroFallback}
+         featuredProducts={featured || []}
         whatsappHref={whatsappHref}
         storeName={storeName}
       />
